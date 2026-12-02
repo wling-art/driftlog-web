@@ -3,11 +3,11 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Window } from "@/components/boring"
 import { BackLink, Empty, SiteShell } from "@/components/site"
 import { saysQuery } from "@/lib/api"
-import { siteOf } from "@/lib/site"
+import { listHead } from "@/lib/site"
 
 export const Route = createFileRoute("/says")({
   loader: ({ context }) => context.queryClient.ensureQueryData(saysQuery()),
-  head: ({ matches }) => ({ meta: [{ title: `一言 · ${siteOf(matches).title}` }] }),
+  head: ({ matches }) => listHead(matches, "一言", "/says"),
   component: Says,
 })
 

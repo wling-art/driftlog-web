@@ -1,20 +1,22 @@
-import { Link, createFileRoute } from "@tanstack/react-router"
+import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { z } from "zod"
 import { Window } from "@/components/boring"
 import { Archive, BackLink, Empty, FolderIntro, SiteShell } from "@/components/site"
 import { indexQuery, topicsQuery } from "@/lib/api"
-import { formatDate, siteOf } from "@/lib/site"
+import { formatDate, listHead } from "@/lib/site"
 
 export const Route = createFileRoute("/notes/")({
   validateSearch: z.object({ topic: z.string().optional() }),
   loaderDeps: ({ search }) => search,
-  loader: ({ context, deps }) =>
-    Promise.all([
+  loader: async ({ context, deps }) => {
+    const [, topics] = await Promise.all([
       context.queryClient.ensureQueryData(indexQuery("note", deps)),
       context.queryClient.ensureQueryData(topicsQuery()),
-    ]),
-  head: ({ matches }) => ({ meta: [{ title: `手记 · ${siteOf(matches).title}` }] }),
+    ])
+    if (deps.topic && !topics.some((t) => t.slug === deps.topic)) throw notFound()
+  },
+  head: ({ matches }) => listHead(matches, "手记", "/notes"),
   component: Notes,
 })
 

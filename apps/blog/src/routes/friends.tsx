@@ -10,12 +10,12 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { BackLink, Empty, SiteShell } from "@/components/site"
 import { api, linksQuery, useSite } from "@/lib/api"
-import { site, siteOf } from "@/lib/site"
+import { site, listHead } from "@/lib/site"
 
 export const Route = createFileRoute("/friends")({
   // 不用缓存：服务端每次随机排序
   loader: ({ context }) => context.queryClient.fetchQuery({ ...linksQuery(), staleTime: 0 }),
-  head: ({ matches }) => ({ meta: [{ title: `友链 · ${siteOf(matches).title}` }] }),
+  head: ({ matches }) => listHead(matches, "友链", "/friends"),
   component: Friends,
 })
 

@@ -6,11 +6,11 @@ import { unwrap } from "@driftlog/client"
 import { Window } from "@/components/boring"
 import { BackLink, Empty, SiteShell } from "@/components/site"
 import { api, thoughtsQuery } from "@/lib/api"
-import { formatDate, fullTime, siteOf, timeAgo, useHydrated } from "@/lib/site"
+import { formatDate, fullTime, listHead, timeAgo, useHydrated } from "@/lib/site"
 
 export const Route = createFileRoute("/thinking")({
   loader: ({ context }) => context.queryClient.ensureQueryData(thoughtsQuery()),
-  head: ({ matches }) => ({ meta: [{ title: `动态 · ${siteOf(matches).title}` }] }),
+  head: ({ matches }) => listHead(matches, "动态", "/thinking"),
   component: Thinking,
 })
 

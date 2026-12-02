@@ -68,6 +68,7 @@ export async function sitemap() {
     { loc: site.url, lastmod: all[0]?.updatedAt },
     { loc: `${site.url}/posts` },
     { loc: `${site.url}/notes` },
+    ...["/projects", "/friends", "/thinking", "/says"].map((p) => ({ loc: `${site.url}${p}` })),
     ...all.map((e) => ({ loc: `${site.url}${entryPath(e.type, e.slug)}`, lastmod: e.updatedAt })),
   ]
   return xml(

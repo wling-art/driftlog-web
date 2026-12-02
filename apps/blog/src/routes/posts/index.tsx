@@ -1,22 +1,26 @@
-import { Link, createFileRoute } from "@tanstack/react-router"
+import { Link, createFileRoute, notFound } from "@tanstack/react-router"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { z } from "zod"
 import { Window } from "@/components/boring"
 import { Archive, BackLink, Empty, FolderIntro, SiteShell } from "@/components/site"
 import { categoriesQuery, indexQuery } from "@/lib/api"
-import { siteOf } from "@/lib/site"
+import { listHead } from "@/lib/site"
 
 const search = z.object({ category: z.string().optional(), tag: z.string().optional() })
 
 export const Route = createFileRoute("/posts/")({
   validateSearch: search,
   loaderDeps: ({ search }) => search,
-  loader: ({ context, deps }) =>
-    Promise.all([
+  loader: async ({ context, deps }) => {
+    const [list, categories] = await Promise.all([
       context.queryClient.ensureQueryData(indexQuery("post", deps)),
       context.queryClient.ensureQueryData(categoriesQuery()),
-    ]),
-  head: ({ matches }) => ({ meta: [{ title: `文章 · ${siteOf(matches).title}` }] }),
+    ])
+    // 不存在的分类 / 没有文章的标签返回 404，否则是 200 的空页，会被当成软 404
+    if ((deps.category && !categories.some((c) => c.slug === deps.category)) || (deps.tag && !list.length))
+      throw notFound()
+  },
+  head: ({ matches }) => listHead(matches, "文章", "/posts"),
   component: Posts,
 })
 

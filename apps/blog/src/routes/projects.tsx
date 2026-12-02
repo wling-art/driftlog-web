@@ -3,11 +3,11 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Window } from "@/components/boring"
 import { BackLink, Empty, SiteShell } from "@/components/site"
 import { projectsQuery } from "@/lib/api"
-import { siteOf } from "@/lib/site"
+import { listHead } from "@/lib/site"
 
 export const Route = createFileRoute("/projects")({
   loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery()),
-  head: ({ matches }) => ({ meta: [{ title: `项目 · ${siteOf(matches).title}` }] }),
+  head: ({ matches }) => listHead(matches, "项目", "/projects"),
   component: Projects,
 })
 

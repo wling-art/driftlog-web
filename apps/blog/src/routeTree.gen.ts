@@ -24,7 +24,6 @@ import { Route as NotesSlugRouteImport } from './routes/notes/$slug'
 import { Route as PostsIndexRouteImport } from './routes/posts/index'
 import { Route as PostsSlugRouteImport } from './routes/posts/$slug'
 import { Route as OgTypeSlugRouteImport } from './routes/og/$type.$slug'
-import { Route as PostsCategorySlugRouteImport } from './routes/posts/$category.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -101,11 +100,6 @@ const OgTypeSlugRoute = OgTypeSlugRouteImport.update({
   path: '/og/$type/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PostsCategorySlugRoute = PostsCategorySlugRouteImport.update({
-  id: '/posts/$category/$slug',
-  path: '/posts/$category/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -123,7 +117,6 @@ export interface FileRoutesByFullPath {
   '/notes/': typeof NotesIndexRoute
   '/posts/': typeof PostsIndexRoute
   '/og/$type/$slug': typeof OgTypeSlugRoute
-  '/posts/$category/$slug': typeof PostsCategorySlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -141,7 +134,6 @@ export interface FileRoutesByTo {
   '/notes': typeof NotesIndexRoute
   '/posts': typeof PostsIndexRoute
   '/og/$type/$slug': typeof OgTypeSlugRoute
-  '/posts/$category/$slug': typeof PostsCategorySlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -160,7 +152,6 @@ export interface FileRoutesById {
   '/notes/': typeof NotesIndexRoute
   '/posts/': typeof PostsIndexRoute
   '/og/$type/$slug': typeof OgTypeSlugRoute
-  '/posts/$category/$slug': typeof PostsCategorySlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -180,7 +171,6 @@ export interface FileRouteTypes {
     | '/notes/'
     | '/posts/'
     | '/og/$type/$slug'
-    | '/posts/$category/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -198,7 +188,6 @@ export interface FileRouteTypes {
     | '/notes'
     | '/posts'
     | '/og/$type/$slug'
-    | '/posts/$category/$slug'
   id:
     | '__root__'
     | '/'
@@ -216,7 +205,6 @@ export interface FileRouteTypes {
     | '/notes/'
     | '/posts/'
     | '/og/$type/$slug'
-    | '/posts/$category/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -235,7 +223,6 @@ export interface RootRouteChildren {
   NotesIndexRoute: typeof NotesIndexRoute
   PostsIndexRoute: typeof PostsIndexRoute
   OgTypeSlugRoute: typeof OgTypeSlugRoute
-  PostsCategorySlugRoute: typeof PostsCategorySlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -345,13 +332,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OgTypeSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/posts/$category/$slug': {
-      id: '/posts/$category/$slug'
-      path: '/posts/$category/$slug'
-      fullPath: '/posts/$category/$slug'
-      preLoaderRoute: typeof PostsCategorySlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -371,7 +351,6 @@ const rootRouteChildren: RootRouteChildren = {
   NotesIndexRoute: NotesIndexRoute,
   PostsIndexRoute: PostsIndexRoute,
   OgTypeSlugRoute: OgTypeSlugRoute,
-  PostsCategorySlugRoute: PostsCategorySlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
