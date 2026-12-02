@@ -1,0 +1,6 @@
+[install]
+linker = "isolated"
+
+[test]
+# Playwright 用例和子模块 core 的测试不归 bun test
+pathIgnorePatterns = ["**/e2e/**", "core/**"]

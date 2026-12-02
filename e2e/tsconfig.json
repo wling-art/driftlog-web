@@ -1,0 +1,5 @@
+{
+  "extends": "../apps/blog/tsconfig.json",
+  "compilerOptions": { "types": ["bun"], "paths": {} },
+  "include": [".", "../playwright.config.ts"]
+}

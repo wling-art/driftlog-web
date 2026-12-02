@@ -6,7 +6,8 @@ import { unwrap } from "@driftlog/client"
 import { Window } from "@/components/boring"
 import { BackLink, Empty, SiteShell } from "@/components/site"
 import { api, thoughtsQuery } from "@/lib/api"
-import { formatDate, fullTime, listHead, timeAgo, useHydrated } from "@/lib/site"
+import { listHead } from "@/lib/seo"
+import { formatDate, fullTime, timeAgo, useHydrated } from "@/lib/site"
 
 export const Route = createFileRoute("/thinking")({
   loader: ({ context }) => context.queryClient.ensureQueryData(thoughtsQuery()),

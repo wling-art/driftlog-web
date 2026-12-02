@@ -170,7 +170,7 @@ function Layout() {
                 tooltip="退出登录"
                 onClick={async () => {
                   await auth.signOut()
-                  navigate({ to: "/login" })
+                  void navigate({ to: "/login" })
                 }}
               >
                 <LogOut /> <span className="truncate">{me.email}</span>

@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { api, formatTime, unwrap } from "@/lib/api"
 
-const stateLabel: Record<string, string> = {
+export const stateLabel: Record<string, string> = {
   active: "进行中",
   waiting: "排队中",
   delayed: "等待重试",

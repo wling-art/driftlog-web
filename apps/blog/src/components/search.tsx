@@ -39,10 +39,10 @@ export function SearchPanel() {
     placeholderData: (prev) => prev,
   })
 
-  const go = (type: string, slug: string) => {
+  const go = (type: EntryType, slug: string) => {
     setOpen(false)
     setQ("")
-    navigate({ to: entryPath(type as EntryType, slug) })
+    void navigate({ to: entryPath(type, slug) })
   }
 
   return (
@@ -76,7 +76,7 @@ export function SearchPanel() {
                 className="grid cursor-pointer gap-1 rounded-[3px] px-(--space-2) py-(--space-2) data-[selected=true]:bg-foreground data-[selected=true]:text-background [&_mark]:bg-transparent [&_mark]:text-inherit [&_mark]:underline"
               >
                 <span className="flex items-baseline gap-2">
-                  <span className="pixel-1 opacity-70">{typeLabel[hit.type as EntryType] ?? hit.type}</span>
+                  <span className="pixel-1 opacity-70">{typeLabel[hit.type]}</span>
                   <span dangerouslySetInnerHTML={{ __html: hit.title }} />
                 </span>
                 {hit.snippet && (

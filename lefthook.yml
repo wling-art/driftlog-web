@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://lefthook.dev/schema.json
+
+pre-commit:
+  jobs:
+    - name: format
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,css,html,md,yml,yaml}"
+      exclude: "core/**"
+      run: bun fmt {staged_files}
+      stage_fixed: true
+
+    - name: lint
+      glob: "*.{js,jsx,ts,tsx}"
+      exclude: "core/**"
+      run: bunx oxlint {staged_files}
+
+pre-push:
+  jobs:
+    - name: typecheck-and-test
+      script: verify.sh

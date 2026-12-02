@@ -59,7 +59,9 @@ export function CrudPage<R extends Row>({
 }) {
   const qc = useQueryClient()
   const { data, isPending } = useQuery({ queryKey: [queryKey], queryFn: list })
-  const refresh = () => qc.invalidateQueries({ queryKey: [queryKey] })
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: [queryKey] })
+  }
   const [editing, setEditing] = useState<R | null>(null)
   const del = useMutation({
     mutationFn: remove,

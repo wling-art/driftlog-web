@@ -26,7 +26,7 @@ export function Article({ html }: { html: string }) {
     if (!nodes?.length) return
     let cancelled = false
     // 有图时才加载 Mermaid
-    import("mermaid").then(({ default: mermaid }) => {
+    void import("mermaid").then(({ default: mermaid }) => {
       if (cancelled) return
       mermaid.initialize({
         startOnLoad: false,

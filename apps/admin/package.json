@@ -6,7 +6,7 @@
     "dev": "bun --bun vite --port 5174",
     "build": "bun --bun vite build",
     "preview": "bun --bun vite preview --port 5174",
-    "typecheck": "tsgo --noEmit",
+    "typecheck": "bun check",
     "deploy": "bun run build && wrangler deploy"
   },
   "dependencies": {

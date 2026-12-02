@@ -28,10 +28,11 @@ bun run dev            # API :3900 · 博客 :5173 · 后台 :5174，一个终�
 ## 检查
 
 ```bash
-bun run typecheck      # tsgo
+bun run typecheck      # bun check
 bun run lint           # oxlint
-bun run fmt            # oxfmt
-E2E_EMAIL=… E2E_PASSWORD=… bun run test   # Playwright；不给站长账号就跳过后台用例
+bun run format         # bun fmt
+bun run test           # bun test
+E2E_EMAIL=… E2E_PASSWORD=… bun run e2e   # Playwright；不给站长账号就跳过后台用例
 ```
 
 ## 博客前台

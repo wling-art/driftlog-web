@@ -23,7 +23,7 @@ function Settings() {
     mutationFn: () => unwrap(api.admin.backups.post()),
     onSuccess: () => {
       toast("备份已排队，几秒后刷新就能看到")
-      setTimeout(() => qc.invalidateQueries({ queryKey: ["backups"] }), 4000)
+      setTimeout(() => void qc.invalidateQueries({ queryKey: ["backups"] }), 4000)
     },
   })
   return (
@@ -101,30 +101,31 @@ function SiteCard() {
 
 function SiteForm({ initial, onSaved }: { initial: SiteSettingsInput; onSaved: () => void }) {
   const [error, setError] = useState<string | null>(null)
+  const defaultValues: Record<string, string> = {
+    title: initial.title,
+    description: initial.description,
+    keywords: initial.keywords.join(", "),
+    name: initial.owner.name,
+    introduce: initial.owner.introduce,
+    avatar: initial.owner.avatar ?? "",
+    ...Object.fromEntries(socialKeys.map((s) => [s.key, initial.owner.socials[s.key] ?? ""])),
+  }
   const form = useForm({
-    defaultValues: {
-      title: initial.title,
-      description: initial.description,
-      keywords: initial.keywords.join(", "),
-      name: initial.owner.name,
-      introduce: initial.owner.introduce,
-      avatar: initial.owner.avatar ?? "",
-      ...Object.fromEntries(socialKeys.map((s) => [s.key, initial.owner.socials[s.key] ?? ""])),
-    } as Record<string, string>,
+    defaultValues,
     onSubmit: async ({ value }) => {
       const body = {
-        title: value.title!,
-        description: value.description!,
-        keywords: value
-          .keywords!.split(/[,，]/)
+        title: value.title,
+        description: value.description,
+        keywords: value.keywords
+          .split(/[,，]/)
           .map((k) => k.trim())
           .filter(Boolean),
         owner: {
-          name: value.name!,
-          introduce: value.introduce!,
+          name: value.name,
+          introduce: value.introduce,
           avatar: value.avatar || null,
           socials: Object.fromEntries(
-            socialKeys.map((s) => [s.key, value[s.key]!.trim()]).filter(([, v]) => v),
+            socialKeys.map((s) => [s.key, value[s.key].trim()]).filter(([, v]) => v),
           ),
         },
       }

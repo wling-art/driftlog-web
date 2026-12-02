@@ -32,9 +32,10 @@ export function useRealtime() {
         if (!parsed.success) return
         const e = parsed.data
         if (e.type === "online") setOnline(e.count, e.pages)
-        else if (e.type === "comment.created") qc.invalidateQueries({ queryKey: ["comments", e.entryId] })
+        else if (e.type === "comment.created")
+          void qc.invalidateQueries({ queryKey: ["comments", e.entryId] })
         else if (e.type === "entry.published") {
-          qc.invalidateQueries({ queryKey: ["entries"] })
+          void qc.invalidateQueries({ queryKey: ["entries"] })
           toast(`刚发布：${e.title}`, {
             action: { label: "去看看", onClick: () => location.assign(entryPath(e.entryType, e.slug)) },
           })

@@ -14,11 +14,12 @@ jobs:
           submodules: recursive
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.2
+          bun-version: 1.4.4
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run lint
-      - run: bunx oxfmt --check apps
+      - run: bun run format:check
+      - run: bun run test
       - name: 构建（前台和后台）
         env:
           VITE_API_URL: https://ling-api.crashvibe.cn

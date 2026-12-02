@@ -87,12 +87,12 @@ function Editor({ id, initial }: { id: number | null; initial: (EntryInput & { i
           : await unwrap(api.admin.entries.post(body))
         formApi.reset(body)
         qc.setQueryData(["admin-entry", saved.id], saved)
-        qc.invalidateQueries({ queryKey: ["admin-entry", saved.id] })
-        qc.invalidateQueries({ queryKey: ["admin-entries"] })
-        qc.invalidateQueries({ queryKey: ["stats"] })
+        void qc.invalidateQueries({ queryKey: ["admin-entry", saved.id] })
+        void qc.invalidateQueries({ queryKey: ["admin-entries"] })
+        void qc.invalidateQueries({ queryKey: ["stats"] })
         toast.success(value.published ? "已保存并发布" : "草稿已保存")
         if (!id)
-          navigate({
+          void navigate({
             to: "/entries/$id",
             params: { id: String(saved.id) },
             replace: true,
@@ -232,11 +232,7 @@ function Editor({ id, initial }: { id: number | null; initial: (EntryInput & { i
             }}
           >
             {(f) => (
-              <Field
-                label="Slug"
-                hint="网址里的名字，留空按标题生成"
-                error={f.state.meta.errors[0] as string | undefined}
-              >
+              <Field label="Slug" hint="网址里的名字，留空按标题生成" error={f.state.meta.errors[0]}>
                 <Input
                   className="font-mono"
                   value={f.state.value}

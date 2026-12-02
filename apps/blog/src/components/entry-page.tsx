@@ -16,49 +16,6 @@ import { markDirection, useArrowNav } from "@/lib/keys"
 import { useUI, type Crumb } from "@/lib/store"
 import { entryPath, formatDate, readingMinutes, site, typeLabel, type EntryType } from "@/lib/site"
 
-/** 详情页的 head：标题、描述、OG 图、JSON-LD */
-export function entryHead(e: Entry | undefined, info: { title: string; owner: { name: string } }) {
-  if (!e) return {}
-  const url = `${site.url}${entryPath(e.type, e.slug)}`
-  const description = e.summary ?? e.excerpt
-  const image = `${site.url}/og/${e.type}/${e.slug}`
-  const ld = {
-    "@context": "https://schema.org",
-    "@type": e.type === "page" ? "WebPage" : "BlogPosting",
-    headline: e.title,
-    description,
-    datePublished: e.publishedAt,
-    dateModified: e.updatedAt,
-    author: { "@type": "Person", name: info.owner.name },
-    image,
-    url,
-    keywords: e.tags.join(","),
-  }
-  return {
-    meta: [
-      { title: `${e.title} · ${info.title}` },
-      { name: "description", content: description },
-      { property: "og:type", content: e.type === "page" ? "website" : "article" },
-      { property: "og:title", content: e.title },
-      { property: "og:description", content: description },
-      { property: "og:url", content: url },
-      { property: "og:image", content: image },
-      {
-        property: "article:published_time",
-        content: e.publishedAt ? new Date(e.publishedAt).toISOString() : undefined,
-      },
-      { property: "article:modified_time", content: new Date(e.updatedAt).toISOString() },
-      ...e.tags.map((t) => ({ property: "article:tag", content: t })),
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: e.title },
-      { name: "twitter:description", content: description },
-      { name: "twitter:image", content: image },
-      { "script:ld+json": ld },
-    ],
-    links: [{ rel: "canonical", href: url }],
-  }
-}
-
 /** 上一级：文章、手记回列表，页面回首页 */
 const upOf = {
   post: { to: "/posts", label: "文章" },
@@ -250,7 +207,10 @@ export async function loadEntry(qc: QueryClient, type: EntryType, slug: string, 
     return await qc.ensureQueryData(entryQuery(type, slug, lang))
   } catch (e) {
     if (!isNotFound(e)) throw e
-    const moved = await unwrap(api.entries.resolve.get({ query: { type, slug } })).catch(() => null)
+    const moved = await unwrap(api.entries.resolve.get({ query: { type, slug } })).catch((err) => {
+      if (isNotFound(err)) return null
+      throw err
+    })
     if (moved) throw redirect({ href: entryPath(type, moved.slug), statusCode: 301 })
     throw notFound()
   }

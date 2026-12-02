@@ -26,7 +26,7 @@ const Ctx = React.createContext<DesktopCtx | null>(null)
 export function bringFront(el: HTMLElement | null) {
   if (!el) return
   el.classList.remove("is-front")
-  void el.offsetWidth
+  el.getBoundingClientRect() // 读一次布局强制回流，动画才会重放
   el.classList.add("is-front")
 }
 
@@ -398,9 +398,9 @@ export function useWindowDrag(ref: React.RefObject<HTMLElement | null>) {
     raise()
     if (e.shiftKey) {
       const r = ref.current!.getBoundingClientRect()
-      return resize(r.width + d[0]!, r.height + d[1]!)
+      return resize(r.width + d[0], r.height + d[1])
     }
-    const next = clamp(offset.current.x + d[0]!, offset.current.y + d[1]!)
+    const next = clamp(offset.current.x + d[0], offset.current.y + d[1])
     apply(next.x, next.y)
   }
 

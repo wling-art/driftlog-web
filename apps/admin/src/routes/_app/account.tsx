@@ -193,7 +193,7 @@ function LinkedCard() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  disabled={unlink.isPending || accounts.data!.length < 2}
+                  disabled={unlink.isPending || accounts.data.length < 2}
                   onClick={() => unlink.mutate({ providerId: a.providerId, accountId: a.accountId })}
                 >
                   解除绑定

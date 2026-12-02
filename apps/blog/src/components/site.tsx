@@ -263,7 +263,7 @@ export function ErrorWindow({ error, reset }: { error: Error; reset: () => void 
           variant="primary"
           onClick={() => {
             reset()
-            router.invalidate()
+            void router.invalidate()
           }}
         >
           重试

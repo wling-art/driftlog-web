@@ -2,11 +2,22 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "categories": { "correctness": "error" },
   "plugins": ["react", "typescript"],
+  "options": { "typeAware": true },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+    "typescript/no-unnecessary-type-assertion": "error"
+  },
   "ignorePatterns": ["dist", ".output", "**/routeTree.gen.ts", "core"],
   "overrides": [
     {
       "files": ["**/components/ui/**", "**/components/boring/task-button.tsx", "**/hooks/use-mobile.ts"],
       "rules": { "react/set-state-in-effect": "off", "react/purity": "off" }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.spec.ts"],
+      "rules": { "typescript/await-thenable": "off" }
     }
   ]
 }

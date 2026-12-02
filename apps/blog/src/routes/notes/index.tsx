@@ -4,7 +4,8 @@ import { z } from "zod"
 import { Window } from "@/components/boring"
 import { Archive, BackLink, Empty, FolderIntro, SiteShell } from "@/components/site"
 import { indexQuery, topicsQuery } from "@/lib/api"
-import { formatDate, listHead } from "@/lib/site"
+import { listHead } from "@/lib/seo"
+import { formatDate } from "@/lib/site"
 
 export const Route = createFileRoute("/notes/")({
   validateSearch: z.object({ topic: z.string().optional() }),

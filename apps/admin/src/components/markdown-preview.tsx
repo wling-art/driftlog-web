@@ -8,7 +8,7 @@ export function MarkdownPreview({ markdown }: { markdown: string }) {
 
   useEffect(() => {
     let stale = false
-    const t = setTimeout(async () => {
+    const render = async () => {
       try {
         // 按需加载渲染管线
         const { renderMarkdown } = await import("@driftlog/markdown")
@@ -20,7 +20,8 @@ export function MarkdownPreview({ markdown }: { markdown: string }) {
       } catch (e) {
         if (!stale) setError((e as Error).message)
       }
-    }, 200)
+    }
+    const t = setTimeout(() => void render(), 200)
     return () => {
       stale = true
       clearTimeout(t)

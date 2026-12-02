@@ -15,18 +15,6 @@ import { api, unwrap } from "@/lib/api"
 type Saved = Awaited<ReturnType<typeof load>>
 const load = () => unwrap(api.admin.ai.get())
 
-type Provider = {
-  id: string
-  name: string
-  endpoint: string
-  apiKey: string
-  defaultModel: string
-  enabled: boolean
-  hasKey: boolean
-}
-type Task = { enabled: boolean; providerId: string; model: string }
-type Values = { providers: Provider[]; translation: Task; summary: Task; moderation: Task; languages: string }
-
 const tasks = [
   {
     key: "translation",
@@ -55,8 +43,8 @@ export function AiCard() {
       key={JSON.stringify(data)}
       initial={data}
       onSaved={() => {
-        qc.invalidateQueries({ queryKey: ["ai"] })
-        qc.invalidateQueries({ queryKey: ["translations"] })
+        void qc.invalidateQueries({ queryKey: ["ai"] })
+        void qc.invalidateQueries({ queryKey: ["translations"] })
       }}
     />
   )
@@ -77,7 +65,7 @@ function AiForm({ initial, onSaved }: { initial: Saved; onSaved: () => void }) {
       summary: initial.summary,
       moderation: initial.moderation,
       languages: initial.translation.languages.join(", "),
-    } as Values,
+    },
     onSubmit: async ({ value }) => {
       const r = aiSettingsInput.safeParse({
         providers: // hasKey 只是界面状态，schema 解析时会丢掉

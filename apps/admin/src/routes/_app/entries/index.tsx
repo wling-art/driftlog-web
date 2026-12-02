@@ -59,8 +59,8 @@ function Entries() {
     mutationFn: (id: number) => unwrap(api.admin.entries({ id }).delete()),
     onSuccess: () => {
       toast.success("已删除")
-      qc.invalidateQueries({ queryKey: ["admin-entries"] })
-      qc.invalidateQueries({ queryKey: ["stats"] })
+      void qc.invalidateQueries({ queryKey: ["admin-entries"] })
+      void qc.invalidateQueries({ queryKey: ["stats"] })
     },
     onError: (e) => toast.error(`删除失败：${e.message}`),
   })

@@ -57,7 +57,7 @@ function Categories() {
     mutationFn: (id: number) => unwrap(api.admin.categories({ id }).delete()),
     onSuccess: () => {
       toast.success("已删除分类，里面的文章变成「不分类」")
-      qc.invalidateQueries({ queryKey: ["admin-categories"] })
+      void qc.invalidateQueries({ queryKey: ["admin-categories"] })
     },
   })
 
@@ -187,7 +187,7 @@ function NewCategory() {
         await unwrap(api.admin.categories.post(value))
         formApi.reset()
         toast.success(`建好了「${value.name}」`)
-        qc.invalidateQueries({ queryKey: ["admin-categories"] })
+        void qc.invalidateQueries({ queryKey: ["admin-categories"] })
       } catch (e) {
         toast.error(`没建成：${(e as Error).message}`)
       }

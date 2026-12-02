@@ -4,7 +4,7 @@ import { z } from "zod"
 import { Window } from "@/components/boring"
 import { Archive, BackLink, Empty, FolderIntro, SiteShell } from "@/components/site"
 import { categoriesQuery, indexQuery } from "@/lib/api"
-import { listHead } from "@/lib/site"
+import { listHead } from "@/lib/seo"
 
 const search = z.object({ category: z.string().optional(), tag: z.string().optional() })
 

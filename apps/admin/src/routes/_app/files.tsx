@@ -35,7 +35,7 @@ function Files() {
     },
     onSuccess: (_, files) => {
       toast.success(`传好了 ${files.length} 个文件`)
-      refresh()
+      void refresh()
     },
     onError: (e) => toast.error(`上传失败：${e.message}`),
   })
@@ -47,7 +47,7 @@ function Files() {
     mutationFn: () => unwrap(api.admin.files["purge-orphans"].post()),
     onSuccess: (r) => {
       toast.success(`清掉了 ${r.deleted} 个没人用的文件`)
-      refresh()
+      void refresh()
     },
   })
   const pages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE))

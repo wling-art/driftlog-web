@@ -6,19 +6,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
+import { stateLabel } from "@/components/ai-queue"
 import { api, formatBytes, unwrap } from "@/lib/api"
 import { PageHeader, statsQuery } from "../_app"
 
 export const Route = createFileRoute("/_app/")({ component: Dashboard })
 
 const chartConfig = { n: { label: "评论", color: "var(--chart-1)" } } satisfies ChartConfig
-const jobLabel: Record<string, string> = {
-  active: "进行中",
-  waiting: "排队",
-  failed: "失败",
-  completed: "完成",
-  delayed: "延后",
-}
 
 function Dashboard() {
   const { data, isPending, isError } = useQuery(statsQuery)
@@ -150,7 +144,7 @@ function Dashboard() {
                     variant={k === "failed" && v ? "destructive" : "secondary"}
                     className="tabular"
                   >
-                    {jobLabel[k] ?? k} {v}
+                    {stateLabel[k] ?? k} {v}
                   </Badge>
                 ))
               ) : (

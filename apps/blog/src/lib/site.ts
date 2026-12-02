@@ -20,20 +20,11 @@ const fallback: SiteInfo = { title: "Driftlog", description: "", owner: { name: 
 export const siteOf = (matches: { routeId: string; loaderData?: unknown }[]) =>
   (matches.find((m) => m.routeId === "__root__")?.loaderData as SiteInfo | undefined) ?? fallback
 
-/** 列表页 / 独立页的 head：标题、canonical（不带筛选参数，避免重复收录）、OG */
-export const listHead = (
-  matches: { routeId: string; loaderData?: unknown }[],
-  label: string,
-  path: string,
-) => {
-  const s = siteOf(matches)
-  const title = `${label} · ${s.title}`
-  const url = `${site.url}${path}`
-  return {
-    meta: [{ title }, { property: "og:title", content: title }, { property: "og:url", content: url }],
-    links: [{ rel: "canonical", href: url }],
-  }
-}
+const segmenter = new Intl.Segmenter()
+/** 按字形拆分：emoji 和带组合符的字不会被拆开 */
+export const graphemes = (s: string) => Array.from(segmenter.segment(s), (g) => g.segment)
+/** 头像里显示的首字 */
+export const initialOf = (name: string) => graphemes(name.trim())[0]?.toUpperCase() ?? "?"
 
 export type EntryType = "post" | "note" | "page"
 export const typeLabel: Record<EntryType, string> = { post: "文章", note: "手记", page: "页面" }

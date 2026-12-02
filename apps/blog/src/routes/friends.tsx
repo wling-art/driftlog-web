@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { BackLink, Empty, SiteShell } from "@/components/site"
 import { api, linksQuery, useSite } from "@/lib/api"
-import { site, listHead } from "@/lib/site"
+import { listHead } from "@/lib/seo"
+import { site, graphemes } from "@/lib/site"
 
 export const Route = createFileRoute("/friends")({
   // 不用缓存：服务端每次随机排序
@@ -45,7 +46,7 @@ function Avatar({ src, name }: { src: string | null; name: string }) {
   if (!src || broken)
     return (
       <span className="friend-avatar c-avatar" aria-hidden="true">
-        {[...name][0]}
+        {graphemes(name)[0]}
       </span>
     )
   return (

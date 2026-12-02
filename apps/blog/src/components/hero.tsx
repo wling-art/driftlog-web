@@ -6,6 +6,7 @@ import { unwrap } from "@driftlog/client"
 import { Window } from "@/components/boring"
 import { LikeButton } from "@/components/like-button"
 import { api, type SiteSettings } from "@/lib/api"
+import { graphemes } from "@/lib/site"
 
 // 社交账号：名字、图标、链接
 const socials: Record<string, { label: string; icon: ReactNode; href: (v: string) => string }> = {
@@ -38,7 +39,7 @@ export function Hero({ info, say }: { info: SiteSettings; say: Say }) {
         <div className="hero-text">
           {/* 逐字动画；读屏读 aria-label 整句 */}
           <h1 className="hero-title" aria-label={greeting}>
-            {[...greeting].map((ch, i) => (
+            {graphemes(greeting).map((ch, i) => (
               <span key={i} aria-hidden="true" style={{ "--i": i } as CSSProperties}>
                 {ch === " " ? " " : ch}
               </span>
@@ -57,7 +58,7 @@ export function Hero({ info, say }: { info: SiteSettings; say: Say }) {
           )}
           <ul className="hero-links" aria-label="在别处找到我">
             {links.map(([k, v]) => {
-              const s = socials[k]!
+              const s = socials[k]
               return (
                 <li key={k}>
                   <a

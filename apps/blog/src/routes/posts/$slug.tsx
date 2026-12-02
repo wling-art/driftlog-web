@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
-import { EntryPage, entryHead, loadEntry } from "@/components/entry-page"
+import { EntryPage, loadEntry } from "@/components/entry-page"
+import { entryHead } from "@/lib/seo"
 import { siteOf } from "@/lib/site"
 
 export const Route = createFileRoute("/posts/$slug")({

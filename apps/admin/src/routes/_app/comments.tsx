@@ -43,8 +43,8 @@ function Comments() {
   })
 
   const refresh = () => {
-    qc.invalidateQueries({ queryKey: ["admin-comments"] })
-    qc.invalidateQueries({ queryKey: ["stats"] })
+    void qc.invalidateQueries({ queryKey: ["admin-comments"] })
+    void qc.invalidateQueries({ queryKey: ["stats"] })
   }
   const { mutate: setStatus } = useMutation({
     mutationFn: ({ id, status }: { id: number; status: Status }) =>

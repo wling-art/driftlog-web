@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { auth } from "@/lib/auth"
 import { api, commentsQuery, type Comment } from "@/lib/api"
-import { fullTime, timeAgo } from "@/lib/site"
+import { fullTime, initialOf, timeAgo } from "@/lib/site"
 
 // 评论列表（按话题分组）和写评论表单，显示在 comments-dock 的浮窗里
 
@@ -48,8 +48,6 @@ function toThreads(list: Comment[]): Thread[] {
   return [...threads.values()]
 }
 
-const initial = (name: string) => [...name.trim()][0]?.toUpperCase() ?? "?"
-
 /** 头像：有图用图，没有或加载失败显示首字 */
 function Avatar({ name, src }: { name: string; src: string | null }) {
   const [broken, setBroken] = useState(false)
@@ -58,7 +56,7 @@ function Avatar({ name, src }: { name: string; src: string | null }) {
       {src && !broken ? (
         <img src={src} alt="" width={40} height={40} loading="lazy" onError={() => setBroken(true)} />
       ) : (
-        initial(name)
+        initialOf(name)
       )}
     </span>
   )

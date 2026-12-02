@@ -38,7 +38,7 @@ export function useTheme() {
       emit()
     }
   }, [])
-  const theme = useSyncExternalStore(subscribe, resolved, () => "light" as Theme)
+  const theme = useSyncExternalStore(subscribe, resolved, () => "light")
   const toggle = useCallback(() => {
     const next: Theme = resolved() === "dark" ? "light" : "dark"
     document.documentElement.dataset.theme = next

@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { Window } from "@/components/boring"
 import { BackLink, Empty, SiteShell } from "@/components/site"
 import { projectsQuery } from "@/lib/api"
-import { listHead } from "@/lib/site"
+import { listHead } from "@/lib/seo"
 
 export const Route = createFileRoute("/projects")({
   loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery()),
