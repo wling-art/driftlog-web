@@ -3,7 +3,7 @@ import { useForm } from "@tanstack/react-form"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { Plus, Trash2 } from "lucide-react"
-import { aiSettingsInput } from "@driftlog/client"
+import { aiSettingsInput, messageOf } from "@driftlog/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -87,7 +87,7 @@ function AiForm({ initial, onSaved }: { initial: Saved; onSaved: () => void }) {
         toast.success("AI 设置已保存")
         onSaved()
       } catch (e) {
-        toast.error(`没保存上：${(e as Error).message}`)
+        toast.error(`没保存上：${messageOf(e)}`)
       }
     },
   })
@@ -100,7 +100,7 @@ function AiForm({ initial, onSaved }: { initial: Saved; onSaved: () => void }) {
       if (r.ok) toast.success(`连接正常：${r.reply}`)
       else toast.error(`连接失败：${r.reply}`)
     } catch (e) {
-      toast.error((e as Error).message)
+      toast.error(messageOf(e))
     } finally {
       setTesting(null)
     }

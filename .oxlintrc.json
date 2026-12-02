@@ -7,13 +7,26 @@
     "typescript/no-explicit-any": "error",
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
-    "typescript/no-unnecessary-type-assertion": "error"
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-unsafe-type-assertion": "error"
   },
-  "ignorePatterns": ["dist", ".output", "**/routeTree.gen.ts", "core"],
+  "ignorePatterns": [
+    "dist",
+    ".output",
+    "**/routeTree.gen.ts",
+    "core",
+    "**/storybook-static",
+    "**/.storybook/public"
+  ],
   "overrides": [
     {
       "files": ["**/components/ui/**", "**/components/boring/task-button.tsx", "**/hooks/use-mobile.ts"],
       "rules": { "react/set-state-in-effect": "off", "react/purity": "off" }
+    },
+    {
+      // shadcn 生成的组件，按它自己的写法
+      "files": ["**/components/ui/**"],
+      "rules": { "typescript/no-unsafe-type-assertion": "off" }
     },
     {
       "files": ["**/*.test.ts", "**/*.spec.ts"],

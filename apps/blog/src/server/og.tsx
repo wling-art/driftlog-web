@@ -3,10 +3,13 @@ import { formatDate, site } from "@/lib/site"
 
 // 像素字体 TTF（public/fonts），每个实例只取一次；Worker 里走 ASSETS 绑定
 type Assets = { fetch(url: string): Promise<Response> }
+declare global {
+  var __env__: { ASSETS?: Assets } | undefined
+}
 let font: Promise<ArrayBuffer> | null = null
 const loadFont = (origin: string) => {
   const url = `${origin}/fonts/fusion-pixel-12px-proportional-zh_hans.ttf`
-  const assets = (globalThis as { __env__?: { ASSETS?: Assets } }).__env__?.ASSETS
+  const assets = globalThis.__env__?.ASSETS
   return (font ??= (assets ? assets.fetch(url) : fetch(url)).then((r) => {
     if (!r.ok) throw new Error(`字体没取到：${r.status}`)
     return r.arrayBuffer()

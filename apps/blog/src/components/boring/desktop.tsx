@@ -329,7 +329,7 @@ export function useWindowDrag(ref: React.RefObject<HTMLElement | null>) {
   }
 
   const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.button !== 0 || !canDrag() || (e.target as HTMLElement).closest("button, a")) return
+    if (e.button !== 0 || !canDrag() || (e.target instanceof Element && e.target.closest("button, a"))) return
     const el = ref.current
     if (!el) return
     e.preventDefault()

@@ -1,5 +1,5 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query"
-import { createClient, unwrap } from "@driftlog/client"
+import { ApiError, createClient, unwrap } from "@driftlog/client"
 import { site, type EntryType } from "./site"
 
 // core 里的 Eden Treaty 客户端，类型来自服务端
@@ -57,4 +57,4 @@ export type Entry = Awaited<ReturnType<ReturnType<typeof entryQuery>["queryFn"] 
 export type EntryCard = Awaited<ReturnType<ReturnType<typeof entriesQuery>["queryFn"] & {}>>["items"][number]
 export type Comment = Awaited<ReturnType<ReturnType<typeof commentsQuery>["queryFn"] & {}>>[number]
 
-export const isNotFound = (e: unknown) => (e as { status?: number })?.status === 404
+export const isNotFound = (e: unknown) => e instanceof ApiError && e.status === 404

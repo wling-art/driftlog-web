@@ -11,13 +11,15 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { DataTable, features } from "@/components/data-table"
 import { api, blogPath, formatTime, unwrap } from "@/lib/api"
 import { PageHeader } from "../_app"
+import { commentStatus, type CommentStatus } from "@driftlog/client"
 
-const statuses = { pending: "待审核", approved: "已通过", spam: "垃圾" } as const
-type Status = keyof typeof statuses
+const statuses: Record<CommentStatus, string> = { pending: "待审核", approved: "已通过", spam: "垃圾" }
+type Status = CommentStatus
+const statusFilter = commentStatus.or(z.literal("all"))
 
 export const Route = createFileRoute("/_app/comments")({
   validateSearch: z.object({
-    status: z.enum(["pending", "approved", "spam", "all"]).default("pending"),
+    status: statusFilter.default("pending"),
     page: z.number().int().min(1).default(1),
   }),
   component: Comments,
@@ -170,7 +172,7 @@ function Comments() {
       <PageHeader title="评论" description="配了 AI 时新评论会自动审核；没配时直接通过" />
       <Tabs
         value={status}
-        onValueChange={(v) => navigate({ search: { status: v as Status, page: 1 } })}
+        onValueChange={(v) => navigate({ search: { status: statusFilter.parse(v), page: 1 } })}
         className="mb-4"
       >
         <TabsList>

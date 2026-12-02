@@ -12,7 +12,9 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 /** 滚动容器：宽屏是文章窗口内容区，窄屏是整页 */
 function scrollerOf(): HTMLElement {
   const body = document.querySelector<HTMLElement>("#article .win-body")
-  return body && body.scrollHeight > body.clientHeight ? body : (document.scrollingElement as HTMLElement)
+  if (body && body.scrollHeight > body.clientHeight) return body
+  const root = document.scrollingElement
+  return root instanceof HTMLElement ? root : document.documentElement
 }
 
 let gliding: (() => void) | null = null
@@ -161,7 +163,7 @@ function TocList({ items, onPick }: { items: TocItem[]; onPick?: () => void }) {
       <span className="toc-band" aria-hidden="true" />
       <ol className="toc-list">
         {items.map((it) => (
-          <li key={it.id} style={{ "--level": it.depth - min } as React.CSSProperties}>
+          <li key={it.id} style={{ "--level": it.depth - min }}>
             <a
               href={`#${it.id}`}
               aria-current={current === it.id ? "location" : undefined}

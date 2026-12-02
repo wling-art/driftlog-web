@@ -10,6 +10,7 @@ bun run typecheck      # bun check: e2e + each app (TypeScript 7 compiler, same 
 bun run lint           # oxlint, type-aware (oxlint-tsgolint)
 bun run format         # bun fmt (reads .oxfmtrc.json); format:check for CI
 bun run test           # bun test --parallel: pure logic in apps/blog/test (seo, site helpers, feeds)
+bun run storybook     # component catalogs: blog :6006, admin :6007 (build:storybook builds both)
 E2E_EMAIL=… E2E_PASSWORD=… bun run e2e   # Playwright; admin cases skip without an owner account
 ```
 
@@ -65,7 +66,8 @@ E2E_EMAIL=… E2E_PASSWORD=… bun run e2e   # Playwright; admin cases skip with
 ## Working rules
 
 - **Reuse before writing.** Before a new helper, hook, formatter or label map: grep `apps/*/src/lib` and the shared packages (`@driftlog/client`, `@driftlog/schema`) for one, then check what the dependencies provide, then the platform (`Intl.*`, Web APIs). When two copies disagree, unify the output rather than keep both (`stateLabel` in the admin is the example).
-- **No `any`; avoid `as`.** Fix the type at the source: when the server's type is too loose, tighten it in `core` (search hits now carry `EntryType`, so the blog needs no cast). Lint enforces `no-explicit-any`, `no-floating-promises` and `no-unnecessary-type-assertion`; write `void promise` for fire-and-forget (query invalidation, navigation). `oxlint --fix` on `no-unnecessary-type-assertion` can be wrong (it dropped a needed `as Record<string, string>`): re-run typecheck after it.
+- **No `any`, no unsafe `as`.** Fix the type at the source: when the server's type is too loose, tighten it in `core` (search hits carry `EntryType`; `unwrap` throws `ApiError`). Lint enforces `no-explicit-any`, `no-floating-promises`, `no-unnecessary-type-assertion` and `no-unsafe-type-assertion` (off only in `components/ui/**`, the shadcn/boring vendored code, and tests). Instead of a cast: `messageOf(e)` for errors, `instanceof Element` for event targets, `entryType.parse(v)` / `z.enum` for Select values, a type guard for loose data, `z.output<S>` generics for typed payloads (`CrudPage`), `declare global` for runtime globals, and the `--*` CSS-variable typing in `src/css-vars.d.ts` for `style={{ "--i": i }}`. Write `void promise` for fire-and-forget. `oxlint --fix` on `no-unnecessary-type-assertion` can be wrong (it dropped a needed `as Record<string, string>`): re-run typecheck after it.
+- **State** is Zustand: UI state in `lib/store.ts` (`useUI`, `useIdentity`), theme in `use-theme.ts` (blog) and `lib/theme.ts` (admin). A store that reads the DOM or localStorage starts from the server value and loads in an effect (`useIdentity.load()`, `useTheme`'s `sync()`), so SSR and hydration agree. `useSyncExternalStore` stays only where it is the right tool (the hydration flag `useHydrated`, the taskbar clock).
 - **Comments**: none by default; only what the code can't say, one sentence, in Chinese.
 - **Commits**: Simplified Chinese, a single-line title `type(scope): 摘要` (feat / fix / refactor / perf / docs / style / chore; scope `blog`, `admin`, `ci`…), no body. Group changes by topic.
 - Check what a library or Bun API does on the real path before replacing code with it, and don't adopt a subagent's alternative without reading the source.
@@ -80,3 +82,11 @@ Keep a test only if it turns red on a real regression in our code. Don't test th
 
 - `bunfig.toml` sets `linker = "isolated"`: an app only resolves what its own `package.json` declares. A missing dependency fails typecheck / build instead of working by hoisting.
 - Type check is `bun check` (per app, plus `e2e/tsconfig.json`); format is `bun fmt apps e2e`; neither needs a separate devDependency. Lint is oxlint with `typeAware` (`oxlint-tsgolint`).
+
+## Storybook
+
+Each app has its own catalog (`apps/blog/.storybook`, `apps/admin/.storybook`, stories in `src/stories`). They use a dedicated `.storybook/vite.config.ts` (React + Tailwind + the `@` alias): the app's `vite.config.ts` carries TanStack Start / Nitro / the router plugin, which Storybook doesn't want. `Providers.tsx` wraps every story in QueryClient, tooltips and a memory router (any path lands on the same story, so links don't blank the page); the toolbar switches light / dark (blog sets `data-theme`, admin toggles `.dark` and syncs `useTheme`).
+
+API calls are mocked with MSW (`msw-storybook-addon`; the worker script is committed in `.storybook/public`). `src/mocks/handlers.ts` has the default handlers and typed fixtures (derived from the Eden types, so a server change breaks the stories at typecheck). A story that needs another scenario overrides in `beforeEach`: `msw.use(commentsHandler([...]))`.
+
+Stories cover the base components and a few API-backed composites (blog: Window / taskbar, archive lists, comments in empty / thread / loading / error; admin: shadcn base components, AI queue). Add a story when you add or restyle a base component; don't mock a whole page.

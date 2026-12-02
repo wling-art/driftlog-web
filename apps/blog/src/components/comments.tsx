@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { revalidateLogic, useForm, useStore } from "@tanstack/react-form"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { AnimatePresence, motion } from "motion/react"
 import { toast } from "sonner"
-import { commentInput, unwrap } from "@driftlog/client"
+import { commentInput, unwrap, messageOf } from "@driftlog/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { auth } from "@/lib/auth"
 import { api, commentsQuery, type Comment } from "@/lib/api"
 import { fullTime, initialOf, timeAgo } from "@/lib/site"
+import { useIdentity } from "@/lib/store"
 
 // 评论列表（按话题分组）和写评论表单，显示在 comments-dock 的浮窗里
 
@@ -23,7 +24,6 @@ const reveal = {
   exit: { opacity: 0, height: 0, transition: { duration: 0.16, ease: easeExit } },
 }
 
-type Identity = { author: string; email: string }
 type Reply = Comment & { to: string | null }
 type Thread = { root: Comment; replies: Reply[] }
 
@@ -60,39 +60,6 @@ function Avatar({ name, src }: { name: string; src: string | null }) {
       )}
     </span>
   )
-}
-
-// 记住的评论身份：存在 localStorage，服务器快照为 null
-const REMEMBER = "driftlog-commenter"
-const identityListeners = new Set<() => void>()
-const readIdentityRaw = () => {
-  try {
-    return localStorage.getItem(REMEMBER)
-  } catch {
-    return null
-  }
-}
-function saveIdentity(v: Identity | null) {
-  try {
-    if (v) localStorage.setItem(REMEMBER, JSON.stringify(v))
-    else localStorage.removeItem(REMEMBER)
-  } catch {}
-  identityListeners.forEach((l) => l())
-}
-function useIdentity(): Identity | null {
-  const raw = useSyncExternalStore(
-    (cb) => (identityListeners.add(cb), () => void identityListeners.delete(cb)),
-    readIdentityRaw,
-    () => null,
-  )
-  return useMemo(() => {
-    try {
-      const v = JSON.parse(raw ?? "null") as Partial<Identity> | null
-      return v?.author && v.email ? { author: v.author, email: v.email } : null
-    } catch {
-      return null
-    }
-  }, [raw])
 }
 
 /** 评论列表 + 写评论 */
@@ -211,7 +178,11 @@ function Composer({
   const qc = useQueryClient()
   // 身份：登录账号优先，其次是记住的
   const account = auth.useSession().data?.user
-  const remembered = useIdentity()
+  const remembered = useIdentity((s) => s.identity)
+  const saveIdentity = useIdentity((s) => s.save)
+  useEffect(() => {
+    useIdentity.getState().load()
+  }, [])
   const identity = account ? { author: account.name, email: account.email } : remembered
   // 没有身份时，开始写才显示名字和邮箱
   const [engaged, setEngaged] = useState(false)
@@ -247,7 +218,7 @@ function Composer({
               : "收到了。审核完就会出现在这里",
         )
       } catch (e) {
-        toast.error(`没发出去：${(e as Error).message}。内容还在输入框里`)
+        toast.error(`没发出去：${messageOf(e)}。内容还在输入框里`)
       }
     },
   })
@@ -383,9 +354,12 @@ function Composer({
   )
 }
 
+const isIssue = (e: unknown): e is { message: string } =>
+  typeof e === "object" && e !== null && "message" in e && typeof e.message === "string"
+
 function FieldError({ errors }: { errors: unknown[] }) {
   const msg = errors
-    .map((e) => (typeof e === "string" ? e : (e as { message?: string })?.message))
+    .map((e) => (typeof e === "string" ? e : isIssue(e) ? e.message : undefined))
     .find(Boolean)
   return msg ? <p className="mt-1 text-(length:--text-sm) text-danger">✕ {msg}</p> : null
 }

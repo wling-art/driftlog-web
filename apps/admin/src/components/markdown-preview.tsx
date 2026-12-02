@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import "katex/dist/katex.min.css"
+import { messageOf } from "@driftlog/client"
 
 /** Markdown 实时预览，用博客同一条渲染管线（@driftlog/markdown）。内容来自站长本人 */
 export function MarkdownPreview({ markdown }: { markdown: string }) {
@@ -18,7 +19,7 @@ export function MarkdownPreview({ markdown }: { markdown: string }) {
           setError(null)
         }
       } catch (e) {
-        if (!stale) setError((e as Error).message)
+        if (!stale) setError(messageOf(e))
       }
     }
     const t = setTimeout(() => void render(), 200)

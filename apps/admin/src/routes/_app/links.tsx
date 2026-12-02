@@ -21,8 +21,8 @@ export const Route = createFileRoute("/_app/links")({
       noun="友链"
       queryKey="admin-links"
       list={async () => (await unwrap(api.admin.links.get())).items}
-      create={(v) => unwrap(api.admin.links.post(v as never))}
-      update={(id, v) => unwrap(api.admin.links({ id }).patch(v as never))}
+      create={(v) => unwrap(api.admin.links.post(v))}
+      update={(id, v) => unwrap(api.admin.links({ id }).patch(v))}
       remove={(id) => unwrap(api.admin.links({ id }).delete())}
       schema={linkInput}
       fields={[

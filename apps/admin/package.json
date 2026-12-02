@@ -7,7 +7,9 @@
     "build": "bun --bun vite build",
     "preview": "bun --bun vite preview --port 5174",
     "typecheck": "bun check",
-    "deploy": "bun run build && wrangler deploy"
+    "deploy": "bun run build && wrangler deploy",
+    "storybook": "storybook dev -p 6007",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.6",
@@ -44,11 +46,16 @@
     "tailwindcss": "catalog:",
     "tw-animate-css": "catalog:",
     "vite": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@storybook/react-vite": "^10.6.10",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "msw": "^3.0.8",
+    "msw-storybook-addon": "^3.0.3",
+    "storybook": "^10.6.10",
     "wrangler": "^4.152.0"
   }
 }

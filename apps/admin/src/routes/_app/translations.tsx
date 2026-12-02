@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
+import { z } from "zod"
 import { Languages, Loader2, RefreshCw } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,11 +27,12 @@ import {
 import { AiQueue } from "@/components/ai-queue"
 import { api, formatTime, unwrap } from "@/lib/api"
 import { PageHeader } from "../_app"
+import { entryType, type EntryType } from "@driftlog/client"
 
 export const Route = createFileRoute("/_app/translations")({ component: Translations })
 
-const typeLabel = { post: "文章", note: "手记", page: "页面" } as const
-type EntryType = keyof typeof typeLabel
+const typeLabel: Record<EntryType, string> = { post: "文章", note: "手记", page: "页面" }
+const typeFilter = entryType.or(z.literal("all"))
 
 type Overview = Awaited<ReturnType<typeof loadOverview>>
 type Item = Overview["items"][number]
@@ -40,7 +42,7 @@ const run = (id: number, lang: string) => unwrap(api.admin.translations({ id })(
 
 function Translations() {
   const qc = useQueryClient()
-  const [type, setType] = useState<"all" | EntryType>("all")
+  const [type, setType] = useState<z.output<typeof typeFilter>>("all")
   const [open, setOpen] = useState<{ item: Item; lang: string } | null>(null)
   // 有译文在排队或翻译时每 3 秒刷新一次
   const { data, isLoading } = useQuery({
@@ -115,10 +117,10 @@ function Translations() {
       </Card>
       <AiQueue />
 
-      <Tabs value={type} onValueChange={(v) => setType(v as typeof type)} className="mb-4">
+      <Tabs value={type} onValueChange={(v) => setType(typeFilter.parse(v))} className="mb-4">
         <TabsList>
           <TabsTrigger value="all">全部</TabsTrigger>
-          {(Object.keys(typeLabel) as EntryType[]).map((t) => (
+          {entryType.options.map((t) => (
             <TabsTrigger key={t} value={t}>
               {typeLabel[t]}
             </TabsTrigger>

@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { z } from "zod"
 
 /** 任务栏路径的一段；最后一段是当前页，不带 to */
 export type Crumb = { label: string; to?: string; search?: Record<string, string> }
@@ -37,4 +38,32 @@ export const useUI = create<UI>((set) => ({
   setCommentsOpen: (commentsOpen) => set({ commentsOpen }),
   accountOpen: false,
   setAccountOpen: (accountOpen) => set({ accountOpen }),
+}))
+
+/** 记住的评论身份：存在 localStorage；服务器和水合时是 null，挂载后 load() 读出来 */
+const identitySchema = z.object({ author: z.string().min(1), email: z.string().min(1) })
+export type Identity = z.infer<typeof identitySchema>
+const IDENTITY_KEY = "driftlog-commenter"
+
+export const useIdentity = create<{
+  identity: Identity | null
+  load: () => void
+  save: (v: Identity | null) => void
+}>((set) => ({
+  identity: null,
+  load: () => {
+    try {
+      const r = identitySchema.safeParse(JSON.parse(localStorage.getItem(IDENTITY_KEY) ?? "null"))
+      set({ identity: r.success ? r.data : null })
+    } catch {
+      set({ identity: null })
+    }
+  },
+  save: (identity) => {
+    try {
+      if (identity) localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity))
+      else localStorage.removeItem(IDENTITY_KEY)
+    } catch {}
+    set({ identity })
+  },
 }))

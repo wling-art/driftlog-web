@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { revalidateLogic, useForm } from "@tanstack/react-form"
 import { toast } from "sonner"
-import { linkApplyInput, unwrap } from "@driftlog/client"
+import { linkApplyInput, unwrap, messageOf } from "@driftlog/client"
 import { Window } from "@/components/boring"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -105,7 +105,7 @@ function Apply() {
         formApi.reset()
         toast("收到了。审核通过后会出现在左边 ✓")
       } catch (e) {
-        toast.error(`没提交上：${(e as Error).message}`)
+        toast.error(`没提交上：${messageOf(e)}`)
       }
     },
   })

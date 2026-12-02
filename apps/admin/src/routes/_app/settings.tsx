@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useForm } from "@tanstack/react-form"
-import { siteSettingsInput, type SiteSettingsInput } from "@driftlog/client"
+import { siteSettingsInput, type SiteSettingsInput, messageOf } from "@driftlog/client"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -137,7 +137,7 @@ function SiteForm({ initial, onSaved }: { initial: SiteSettingsInput; onSaved: (
         toast.success("站点设置已保存，博客马上生效")
         onSaved()
       } catch (e) {
-        toast.error(`没保存上：${(e as Error).message}`)
+        toast.error(`没保存上：${messageOf(e)}`)
       }
     },
   })

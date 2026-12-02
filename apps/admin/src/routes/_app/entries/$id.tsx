@@ -5,7 +5,7 @@ import { useForm, useStore } from "@tanstack/react-form"
 import { z } from "zod"
 import { toast } from "sonner"
 import { ExternalLink, Languages } from "lucide-react"
-import { entryInput, type EntryInput } from "@driftlog/client"
+import { entryInput, type EntryInput, messageOf, entryType } from "@driftlog/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -46,11 +46,13 @@ function EditorPage() {
   return <Editor key={id} id={isNew ? null : Number(id)} initial={data ?? null} />
 }
 
+const paneSchema = z.enum(["edit", "preview"])
+
 function Editor({ id, initial }: { id: number | null; initial: (EntryInput & { id: number }) | null }) {
   const { type: newType } = Route.useSearch()
   const navigate = useNavigate()
   const qc = useQueryClient()
-  const [pane, setPane] = useState<"edit" | "preview">("edit")
+  const [pane, setPane] = useState<z.output<typeof paneSchema>>("edit")
   const categories = useQuery({
     queryKey: ["admin-categories"],
     queryFn: () => unwrap(api.admin.categories.get()),
@@ -99,7 +101,7 @@ function Editor({ id, initial }: { id: number | null; initial: (EntryInput & { i
             ignoreBlocker: true,
           })
       } catch (e) {
-        toast.error(`没保存上：${(e as Error).message}。内容还在编辑器里`)
+        toast.error(`没保存上：${messageOf(e)}。内容还在编辑器里`)
       }
     },
   })
@@ -176,7 +178,7 @@ function Editor({ id, initial }: { id: number | null; initial: (EntryInput & { i
       <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_320px] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col border-b lg:border-r lg:border-b-0">
           <div className="border-b px-4 py-2 2xl:hidden">
-            <Tabs value={pane} onValueChange={(v) => setPane(v as typeof pane)}>
+            <Tabs value={pane} onValueChange={(v) => setPane(paneSchema.parse(v))}>
               <TabsList>
                 <TabsTrigger value="edit">编辑</TabsTrigger>
                 <TabsTrigger value="preview">预览</TabsTrigger>
@@ -207,7 +209,7 @@ function Editor({ id, initial }: { id: number | null; initial: (EntryInput & { i
           <form.Field name="type">
             {(f) => (
               <Field label="类型">
-                <Select value={f.state.value} onValueChange={(v) => f.handleChange(v as EntryInput["type"])}>
+                <Select value={f.state.value} onValueChange={(v) => f.handleChange(entryType.parse(v))}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>

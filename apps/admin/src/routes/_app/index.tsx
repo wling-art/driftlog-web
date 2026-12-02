@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
@@ -35,20 +35,40 @@ function Dashboard() {
 
   const count = (t: string) => data?.byType.find((x) => x.type === t)?.n ?? 0
   const views = data?.byType.reduce((s, x) => s + x.views, 0) ?? 0
-  const cards = [
-    { label: "文章", value: count("post"), to: "/entries", search: { type: "post" } },
-    { label: "手记", value: count("note"), to: "/entries", search: { type: "note" } },
+  const linkCls = "hover:underline"
+  const cards: { label: string; value: ReactNode }[] = [
+    {
+      label: "文章",
+      value: (
+        <Link to="/entries" search={{ type: "post" }} className={linkCls}>
+          {count("post")}
+        </Link>
+      ),
+    },
+    {
+      label: "手记",
+      value: (
+        <Link to="/entries" search={{ type: "note" }} className={linkCls}>
+          {count("note")}
+        </Link>
+      ),
+    },
     { label: "总阅读", value: views.toLocaleString() },
     {
       label: "待审核评论",
-      value: data?.pendingComments ?? 0,
-      to: "/comments",
-      search: { status: "pending" },
+      value: (
+        <Link to="/comments" search={{ status: "pending" }} className={linkCls}>
+          {data?.pendingComments ?? 0}
+        </Link>
+      ),
     },
     {
       label: "文件",
-      value: data ? `${data.files.count} · ${formatBytes(data.files.bytes)}` : 0,
-      to: "/files",
+      value: (
+        <Link to="/files" className={linkCls}>
+          {data ? `${data.files.count} · ${formatBytes(data.files.bytes)}` : 0}
+        </Link>
+      ),
     },
   ]
 
@@ -62,15 +82,7 @@ function Dashboard() {
             <CardHeader className="px-4">
               <CardDescription>{c.label}</CardDescription>
               <CardTitle className="tabular text-2xl">
-                {isPending ? (
-                  <Skeleton className="h-8 w-16" />
-                ) : c.to ? (
-                  <Link to={c.to} search={c.search as never} className="hover:underline">
-                    {c.value}
-                  </Link>
-                ) : (
-                  c.value
-                )}
+                {isPending ? <Skeleton className="h-8 w-16" /> : c.value}
               </CardTitle>
             </CardHeader>
           </Card>

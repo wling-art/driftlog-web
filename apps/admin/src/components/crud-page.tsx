@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PageHeader } from "@/routes/_app"
+import { messageOf } from "@driftlog/client"
 
 /** 通用管理页：左边表格，右边新建 / 编辑表单。nullable 字段的空字符串提交时换成 null */
 
@@ -27,7 +28,7 @@ export type Column<R> = { header: string; cell: (row: R) => ReactNode; className
 
 type Row = { id: number } & Record<string, unknown>
 
-export function CrudPage<R extends Row>({
+export function CrudPage<R extends Row, S extends z.ZodType>({
   title,
   description,
   queryKey,
@@ -46,10 +47,10 @@ export function CrudPage<R extends Row>({
   description?: string
   queryKey: string
   list: () => Promise<R[]>
-  create: (v: Record<string, unknown>) => Promise<unknown>
-  update?: (id: number, v: Record<string, unknown>) => Promise<unknown>
+  create: (v: z.output<S>) => Promise<unknown>
+  update?: (id: number, v: z.output<S>) => Promise<unknown>
   remove: (id: number) => Promise<unknown>
-  schema: z.ZodType
+  schema: S
   fields: Field[]
   columns: Column<R>[]
   rowActions?: (row: R, refresh: () => void) => ReactNode
@@ -161,7 +162,7 @@ export function CrudPage<R extends Row>({
   )
 }
 
-function EditorCard({
+function EditorCard<S extends z.ZodType>({
   noun,
   editing,
   fields,
@@ -172,16 +173,18 @@ function EditorCard({
   noun: string
   editing: Row | null
   fields: Field[]
-  schema: z.ZodType
-  onSave: (v: Record<string, unknown>) => Promise<void>
+  schema: S
+  onSave: (v: z.output<S>) => Promise<void>
   onCancel: () => void
 }) {
-  const initial = Object.fromEntries(
-    fields.map((f) => [
-      f.name,
-      editing?.[f.name] ?? (f.kind === "number" ? 0 : (f.options?.[0]?.value ?? "")),
-    ]),
-  ) as Record<string, string | number>
+  const initialOf = (f: Field) => {
+    const v = editing?.[f.name]
+    if (typeof v === "string" || typeof v === "number") return v
+    return f.kind === "number" ? 0 : (f.options?.[0]?.value ?? "")
+  }
+  const initial: Record<string, string | number> = Object.fromEntries(
+    fields.map((f) => [f.name, initialOf(f)]),
+  )
   const toValues = (v: Record<string, string | number>) =>
     Object.fromEntries(
       fields.map((f) => [
@@ -201,11 +204,11 @@ function EditorCard({
       }
       setErrors({})
       try {
-        await onSave(values)
+        await onSave(r.data)
         formApi.reset()
         toast.success(editing ? "已保存" : "建好了")
       } catch (e) {
-        toast.error(`没保存上：${(e as Error).message}`)
+        toast.error(`没保存上：${messageOf(e)}`)
       }
     },
   })

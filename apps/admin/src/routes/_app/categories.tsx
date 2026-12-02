@@ -21,7 +21,7 @@ import {
 import { CSS } from "@dnd-kit/utilities"
 import { toast } from "sonner"
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react"
-import { categoryInput } from "@driftlog/client"
+import { categoryInput, messageOf } from "@driftlog/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -189,7 +189,7 @@ function NewCategory() {
         toast.success(`建好了「${value.name}」`)
         void qc.invalidateQueries({ queryKey: ["admin-categories"] })
       } catch (e) {
-        toast.error(`没建成：${(e as Error).message}`)
+        toast.error(`没建成：${messageOf(e)}`)
       }
     },
   })

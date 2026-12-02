@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { Link, useLocation, useRouter } from "@tanstack/react-router"
+import { messageOf } from "@driftlog/client"
 import {
   DesktopArea,
   DesktopProvider,
@@ -137,7 +138,8 @@ export function SiteShell({
   const setCrumbs = useUI((s) => s.setCrumbs)
   const crumbKey = JSON.stringify(crumbs ?? null)
   useEffect(() => {
-    setCrumbs(JSON.parse(crumbKey) as Crumb[] | null)
+    const parsed: Crumb[] | null = JSON.parse(crumbKey)
+    setCrumbs(parsed)
     return () => setCrumbs(null)
   }, [crumbKey, setCrumbs])
   return (
@@ -253,12 +255,12 @@ export function NotFound() {
   )
 }
 
-export function ErrorWindow({ error, reset }: { error: Error; reset: () => void }) {
+export function ErrorWindow({ error, reset }: { error: unknown; reset: () => void }) {
   const router = useRouter()
   return (
     <SiteShell>
       <Window id="error" name="error.log" title="服务器摆烂了" rule="// 不是你的问题。再试一次，多半就好了">
-        <p className="muted mb-(--space-4) font-mono text-(length:--text-sm)">{error.message}</p>
+        <p className="muted mb-(--space-4) font-mono text-(length:--text-sm)">{messageOf(error)}</p>
         <Button
           variant="primary"
           onClick={() => {

@@ -2,7 +2,7 @@ import { useState } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { unwrap } from "@driftlog/client"
+import { unwrap, messageOf } from "@driftlog/client"
 import { Window } from "@/components/boring"
 import { BackLink, Empty, SiteShell } from "@/components/site"
 import { api, thoughtsQuery } from "@/lib/api"
@@ -55,7 +55,7 @@ function Thought({ t }: { t: T }) {
       )
       if (!r.counted) toast("你已经表过态了 ~")
     } catch (e) {
-      toast.error(`没点上：${(e as Error).message}`)
+      toast.error(`没点上：${messageOf(e)}`)
     }
   }
   return (

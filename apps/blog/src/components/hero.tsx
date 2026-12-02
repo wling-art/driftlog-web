@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { Mail } from "lucide-react"
 import { BrandIcon } from "@/components/brand-icons"
@@ -40,7 +40,7 @@ export function Hero({ info, say }: { info: SiteSettings; say: Say }) {
           {/* 逐字动画；读屏读 aria-label 整句 */}
           <h1 className="hero-title" aria-label={greeting}>
             {graphemes(greeting).map((ch, i) => (
-              <span key={i} aria-hidden="true" style={{ "--i": i } as CSSProperties}>
+              <span key={i} aria-hidden="true" style={{ "--i": i }}>
                 {ch === " " ? " " : ch}
               </span>
             ))}

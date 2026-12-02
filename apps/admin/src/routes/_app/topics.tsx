@@ -11,8 +11,8 @@ export const Route = createFileRoute("/_app/topics")({
       noun="专栏"
       queryKey="admin-topics"
       list={() => unwrap(api.admin.topics.get())}
-      create={(v) => unwrap(api.admin.topics.post(v as never))}
-      update={(id, v) => unwrap(api.admin.topics({ id }).patch(v as never))}
+      create={(v) => unwrap(api.admin.topics.post(v))}
+      update={(id, v) => unwrap(api.admin.topics({ id }).patch(v))}
       remove={(id) => unwrap(api.admin.topics({ id }).delete())}
       schema={topicInput}
       fields={[

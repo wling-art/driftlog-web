@@ -17,8 +17,11 @@ export const site = {
 type SiteInfo = { title: string; description: string; owner: { name: string } }
 const fallback: SiteInfo = { title: "Driftlog", description: "", owner: { name: "" } }
 /** 在 head() 里取根路由加载的站点设置 */
-export const siteOf = (matches: { routeId: string; loaderData?: unknown }[]) =>
-  (matches.find((m) => m.routeId === "__root__")?.loaderData as SiteInfo | undefined) ?? fallback
+const isSiteInfo = (v: unknown): v is SiteInfo => typeof v === "object" && v !== null && "owner" in v
+export const siteOf = (matches: { routeId: string; loaderData?: unknown }[]) => {
+  const data = matches.find((m) => m.routeId === "__root__")?.loaderData
+  return isSiteInfo(data) ? data : fallback
+}
 
 const segmenter = new Intl.Segmenter()
 /** 按字形拆分：emoji 和带组合符的字不会被拆开 */

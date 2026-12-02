@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_app/thoughts")({
       noun="动态"
       queryKey="admin-thoughts"
       list={() => unwrap(api.admin.thoughts.get())}
-      create={(v) => unwrap(api.admin.thoughts.post(v as never))}
+      create={(v) => unwrap(api.admin.thoughts.post(v))}
       remove={(id) => unwrap(api.admin.thoughts({ id }).delete())}
       schema={thoughtInput}
       fields={[{ name: "content", label: "内容", kind: "textarea" }]}

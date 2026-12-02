@@ -45,7 +45,9 @@
     "format:check": "bun fmt --check apps e2e",
     "test": "bun test --parallel",
     "e2e": "playwright test",
-    "deploy": "bun --filter @driftlog/blog --filter @driftlog/admin deploy"
+    "deploy": "bun --filter @driftlog/blog --filter @driftlog/admin deploy",
+    "storybook": "bun --filter @driftlog/blog --filter @driftlog/admin storybook",
+    "build:storybook": "bun --filter @driftlog/blog --filter @driftlog/admin build-storybook"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

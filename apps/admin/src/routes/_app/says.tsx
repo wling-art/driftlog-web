@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_app/says")({
       noun="一言"
       queryKey="admin-says"
       list={() => unwrap(api.admin.says.get())}
-      create={(v) => unwrap(api.admin.says.post(v as never))}
+      create={(v) => unwrap(api.admin.says.post(v))}
       remove={(id) => unwrap(api.admin.says({ id }).delete())}
       schema={sayInput}
       fields={[

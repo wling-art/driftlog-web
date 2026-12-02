@@ -15,8 +15,9 @@ export function Article({ html }: { html: string }) {
       s.setAttribute("role", "button")
       s.setAttribute("aria-label", "剧透，点开看")
     }
-    const onClick = (e: MouseEvent) =>
-      (e.target as HTMLElement).closest(".md-spoiler")?.classList.toggle("is-open")
+    const onClick = (e: MouseEvent) => {
+      if (e.target instanceof Element) e.target.closest(".md-spoiler")?.classList.toggle("is-open")
+    }
     el.addEventListener("click", onClick)
     return () => el.removeEventListener("click", onClick)
   }, [html])
@@ -59,7 +60,7 @@ export function Article({ html }: { html: string }) {
       for (const n of nodes) {
         n.dataset.src ??= n.textContent ?? ""
         try {
-          const scene = JSON.parse(n.dataset.src) as { elements: never[]; files?: never }
+          const scene: { elements: never[]; files?: never } = JSON.parse(n.dataset.src)
           const svg = await exportToSvg({
             elements: scene.elements,
             files: scene.files ?? null,

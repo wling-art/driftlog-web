@@ -32,6 +32,7 @@ bun run typecheck      # bun check
 bun run lint           # oxlint
 bun run format         # bun fmt
 bun run test           # bun test
+bun run storybook      # 组件目录：博客 :6006、后台 :6007
 E2E_EMAIL=… E2E_PASSWORD=… bun run e2e   # Playwright；不给站长账号就跳过后台用例
 ```
 

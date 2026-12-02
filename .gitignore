@@ -13,3 +13,4 @@ playwright-report
 *.tmp.ts
 *.local
 .wrangler
+storybook-static

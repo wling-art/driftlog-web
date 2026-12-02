@@ -56,7 +56,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ({ error, reset }) => (
     <Document>
       <AppShell>
-        <ErrorWindow error={error as Error} reset={reset} />
+        <ErrorWindow error={error} reset={reset} />
       </AppShell>
     </Document>
   ),

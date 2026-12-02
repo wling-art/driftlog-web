@@ -13,7 +13,7 @@ export function takeDirection(): Direction | null {
   return pending && performance.now() - pending.at < 1000 ? pending.dir : null
 }
 
-type Target = { to: string; search?: unknown } | null
+type Target = { to: string; search?: Record<string, string> } | null
 
 /** ← → 翻页，Esc 回上一级；忽略输入框、弹窗和带修饰键的按键 */
 export function useArrowNav(prev: Target, next: Target, up: Target = null) {
@@ -26,7 +26,10 @@ export function useArrowNav(prev: Target, next: Target, up: Target = null) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
-      if ((e.target as HTMLElement).closest("input, textarea, select, [contenteditable], [role=dialog]"))
+      if (
+        e.target instanceof Element &&
+        e.target.closest("input, textarea, select, [contenteditable], [role=dialog]")
+      )
         return
       const { prev, next, up } = targets.current
       const dir: Direction | null =
@@ -35,7 +38,7 @@ export function useArrowNav(prev: Target, next: Target, up: Target = null) {
       if (!dir || !to) return
       e.preventDefault()
       markDirection(dir)
-      void navigate(to as Parameters<typeof navigate>[0])
+      void navigate(to)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)

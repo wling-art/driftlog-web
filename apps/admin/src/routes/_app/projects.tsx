@@ -11,8 +11,8 @@ export const Route = createFileRoute("/_app/projects")({
       noun="项目"
       queryKey="admin-projects"
       list={() => unwrap(api.admin.projects.get())}
-      create={(v) => unwrap(api.admin.projects.post(v as never))}
-      update={(id, v) => unwrap(api.admin.projects({ id }).patch(v as never))}
+      create={(v) => unwrap(api.admin.projects.post(v))}
+      update={(id, v) => unwrap(api.admin.projects({ id }).patch(v))}
       remove={(id) => unwrap(api.admin.projects({ id }).delete())}
       schema={projectInput}
       fields={[
